@@ -51,6 +51,15 @@ openssl req -in server.csr -noout -text -verify
 openssl x509 -req -in server.csr -CA p384 -CAkey p384.key -CAcreateserial -out server.crt -days 365 -sha256
 ```
 
+### Quick TLS server
+```
+## Run HTTPS server
+openssl s_server -key node1.key  -cert p384.crt -accept 8443 -www
+
+## Make a request (insecure because `curl` can't verify self-signed or certs not in its trust store)
+curl https://node2:8443 --insecure
+```
+
  * **Names**: the containers reach each other by service name, so you don't need fixed IP addresses.
  * **Ports**: none are published to your machine, since traffic between the two containers doesn't need it.
  * **Version**: the inline Dockerfile needs Docker Compose 2.17 or later.
