@@ -30,13 +30,16 @@ nc -l -p 8080
 
 ### TLS cert: P-384 certs
 ```
-## Key creation
+## Key creation (self-signed certificate)
 openssl ecparam -genkey -name secp384r1 -out p384.key
 
 openssl req -x509 -new -key p384.key -sha384 -days 365 -out p384.crt -subj "/CN=node2.internal"
 
 ## Display cert
 openssl x509 -in p384.crt -text -noout
+
+## Verify certificate signature
+openssl verify -CAfile p384.crt p384.crt
 ```
 
  * **Names**: the containers reach each other by service name, so you don't need fixed IP addresses.
