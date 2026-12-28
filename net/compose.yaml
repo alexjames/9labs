@@ -1,0 +1,30 @@
+# Two containers on a shared network, each with openssl, ping and curl.
+# Requires Docker Compose v2.17 or later (for dockerfile_inline).
+
+x-node: &node
+  image: net-tools:local
+  command: ["sleep", "infinity"]   # keep the container running
+  init: true                       # lets the container stop promptly
+  networks:
+    - testnet
+
+services:
+  node1:
+    <<: *node
+    hostname: node1
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM alpine:3
+        RUN apk add --no-cache openssl curl iputils tcpdump
+
+  node2:
+    <<: *node
+    hostname: node2
+    pull_policy: never             # reuse the image that node1 builds
+    depends_on:
+      - node1
+
+networks:
+  testnet:
+    driver: bridge
