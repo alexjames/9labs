@@ -40,6 +40,15 @@ openssl x509 -in p384.crt -text -noout
 
 ## Verify certificate signature
 openssl verify -CAfile p384.crt p384.crt
+
+## Creating a Certificate Signing Request
+openssl req -new -key node1.key -out server.csr -subj "/CN=node1.internal" -addext "subjectAltName=DNS:node1.internal"
+
+## Display CSR
+openssl req -in server.csr -noout -text -verify
+
+## [CA] Verify CSR and generate signed certificate
+openssl x509 -req -in server.csr -CA p384 -CAkey p384.key -CAcreateserial -out server.crt -days 365 -sha256
 ```
 
  * **Names**: the containers reach each other by service name, so you don't need fixed IP addresses.
