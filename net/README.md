@@ -13,6 +13,11 @@ docker compose exec node1 sh
 docker compose exec node2 sh
 ```
 
+### Turn down
+```
+docker compose down.
+```
+
 ### Studying network traffic
 ```
 tcpdump -l
@@ -23,10 +28,17 @@ tcpdump -l
 nc -l -p 8080
 ```
 
-To open a shell in one, run docker compose exec node1 sh. When you're finished, run docker compose down.
+### TLS cert: P-384 certs
+```
+## Key creation
+openssl ecparam -genkey -name secp384r1 -out p384.key
 
-Names: the containers reach each other by service name, so you don't need fixed IP addresses.
+openssl req -x509 -new -key p384.key -sha384 -days 365 -out p384.crt -subj "/CN=node2.internal"
 
-Ports: none are published to your machine, since traffic between the two containers doesn't need it.
+## Display cert
+openssl x509 -in p384.crt -text -noout
+```
 
-Version: the inline Dockerfile needs Docker Compose 2.17 or later.
+ * **Names**: the containers reach each other by service name, so you don't need fixed IP addresses.
+ * **Ports**: none are published to your machine, since traffic between the two containers doesn't need it.
+ * **Version**: the inline Dockerfile needs Docker Compose 2.17 or later.
